@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boo Daily Tools - Free Online Calculators</title>
+<meta name="description" content="Free age, work hours, percentage, discount, EMI and bill split calculators in Tamil and English.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Boopathi G.">
+<meta name="theme-color" content="#172554">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5ff;color:#172554}
+header{background:#172554;color:white;padding:20px}
+.top{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:23px;margin:0}
+header p{font-size:12px;margin:6px 0}
+button{border:0;border-radius:10px;padding:12px;cursor:pointer;font-size:15px}
+.lang{background:#ffffff25;color:white}
+main{max-width:900px;margin:auto;padding:20px 15px}
+.hero{text-align:center;margin:20px 0 28px}
+.hero h2{font-size:27px;margin-bottom:8px}
+.hero p{color:#64748b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tool{background:white;border:1px solid #dbe3f0;border-radius:15px;padding:20px 10px;text-align:center;box-shadow:0 4px 12px #17255408;color:#172554}
+.tool span{display:block;font-size:32px;margin-bottom:12px}
+.tool strong{font-size:15px}
+.panel{background:white;border-radius:16px;padding:20px;margin-top:22px;box-shadow:0 4px 20px #17255410}
+label{display:block;margin:14px 0 6px;font-size:14px}
+input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;background:white}
+.primary{background:#2563eb;color:white;width:100%;margin-top:18px;font-weight:bold}
+.result{background:#eff6ff;padding:18px;border-radius:10px;margin-top:15px;text-align:center;font-size:19px;overflow-wrap:anywhere}
+footer{text-align:center;padding:25px;font-size:13px;color:#64748b}
+footer a{color:#2563eb;cursor:pointer}
+details{margin:12px 0;text-align:left}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="top">
+<div>
+<h1>Boo Daily Tools</h1>
+<p id="tag"></p>
+</div>
+<button class="lang" onclick="toggleLanguage()">EN / தமிழ்</button>
+</div>
+</header>
+
+<main>
+<section class="hero">
+<h2 id="heading"></h2>
+<p id="subheading"></p>
+</section>
+
+<div class="grid" id="tools"></div>
+
+<section class="panel" id="panel" hidden>
+<h2 id="toolTitle"></h2>
+<form id="calcForm">
+<div id="fields"></div>
+<button class="primary" id="calcButton" type="submit"></button>
+</form>
+<div class="result" id="result" aria-live="polite" hidden></div>
+</section>
+
+<section class="panel">
+<h2 id="aboutTitle"></h2>
+<p id="aboutText"></p>
+<details>
+<summary id="privacyTitle"></summary>
+<p id="privacyText"></p>
+</details>
+<details>
+<summary id="termsTitle"></summary>
+<p id="termsText"></p>
+</details>
+</section>
+</main>
+
+<footer>
+© 2026 Boo Daily Tools<br><br>
+Owned by <strong>Boopathi G.</strong>
+</footer>
+
+<script>
+let lang = "en";
+let active = null;
+const tr = (en,ta) => lang === "en" ? en : ta;
+
+const tools = [
+{
+icon:"🎂", en:"Age Calculator", ta:"வயது கணக்கீடு",
+fields:[["dob","Date of birth","பிறந்த தேதி","date"]]
+},
+{
+icon:"🕒",en:"Work Hours",ta:"வேலை நேரம்",
+fields:[
+["start","Start time","தொடங்கும் நேரம்","time"],
+["end","End time","முடியும் நேரம்","time"],
+["break","Break in minutes","இடைவேளை நிமிடங்கள்","number",0]
+]
+},
+{
+icon:"%",en:"Percentage",ta:"சதவீதம்",
+fields:[
+["value","Value","மதிப்பு","number"],
+["total","Total value","மொத்த மதிப்பு","number"]
+]
+},
+{
+icon:"🏷️",en:"Discount",ta:"தள்ளுபடி",
+fields:[
+["price","Original price (₹)","அசல் விலை (₹)","number"],
+["discount","Discount (%)","தள்ளுபடி (%)","number"]
+]
+},
+{
+icon:"₹",en:"EMI Calculator",ta:"EMI கணக்கீடு",
+fields:[
+["loan","Loan amount (₹)","கடன் தொகை (₹)","number"],
+["rate","Annual interest (%)","ஆண்டு வட்டி (%)","number"],
+["months","Loan duration (months)","கடன் காலம் (மாதங்கள்)","number"]
+]
+},
+{
+icon:"🧾",en:"Bill Split",ta:"பில் பகிர்வு",
+fields:[
+["bill","Total bill (₹)","மொத்த பில் (₹)","number"],
+["people","Number of people","நபர்களின் எண்ணிக்கை","number"]
+]
+}
+];
+
+function render(){
+document.documentElement.lang=lang;
+document.getElementById("tag").textContent=tr("Your everyday calculator hub","உங்கள் தினசரி கணக்கீட்டுக் கருவிகள்");
+document.getElementById("heading").textContent=tr("Free Online Tools","இலவச ஆன்லைன் கருவிகள்");
+document.getElementById("subheading").textContent=tr("Simple. Fast. Free for everyone.","எளிமை. வேகம். அனைவருக்கும் இலவசம்.");
+document.getElementById("tools").innerHTML=tools.map((t,i)=>`
+<button class="tool" onclick="openTool(${i})">
+<span>${t.icon}</span>
+<strong>${t[lang]}</strong>
+</button>`).join("");
+document.getElementById("aboutTitle").textContent=tr("About Us","எங்களைப் பற்றி");
+document.getElementById("aboutText").textContent=tr("Boo Daily Tools provides free everyday calculators in English and Tamil. Created by Boopathi G.","Boo Daily Tools தமிழ் மற்றும் ஆங்கிலத்தில் இலவச கணக்கீட்டுக் கருவிகளை வழங்குகிறது. உருவாக்கியவர் Boopathi G.");
+document.getElementById("privacyTitle").textContent=tr("Privacy Policy","தனியுரிமைக் கொள்கை");
+document.getElementById("privacyText").textContent=tr("Calculator inputs are processed in your browser. This website does not send your calculator inputs to a server. Hosting providers may process technical access logs.","கணக்கீட்டுத் தகவல்கள் உங்கள் உலாவியிலேயே செயலாக்கப்படுகின்றன. அவை இணையதள சேவையகத்திற்கு அனுப்பப்படுவதில்லை. ஹோஸ்டிங் நிறுவனம் தொழில்நுட்ப பதிவுகளைச் சேகரிக்கலாம்.");
+document.getElementById("termsTitle").textContent=tr("Terms of Use","பயன்பாட்டு விதிமுறைகள்");
+document.getElementById("termsText").textContent=tr("Results are for general information. Verify important calculations independently. EMI estimates exclude fees and taxes.","முடிவுகள் பொதுவான தகவலுக்காக மட்டுமே. முக்கிய கணக்கீடுகளைச் சரிபார்க்கவும். EMI மதிப்பீட்டில் கட்டணங்கள் மற்றும் வரிகள் சேர்க்கப்படவில்லை.");
+if(active!==null)openTool(active,false);
+}
+
+function toggleLanguage(){
+const values={};
+document.querySelectorAll("#fields input").forEach(i=>values[i.id]=i.value);
+lang=lang==="en"?"ta":"en";
+render();
+Object.keys(values).forEach(k=>{
+const el=document.getElementById(k);
+if(el)el.value=values[k];
+});
+}
+
+function openTool(i,scroll=true){
+active=i;
+const t=tools[i];
+document.getElementById("panel").hidden=false;
+document.getElementById("toolTitle").textContent=t[lang];
+document.getElementById("calcButton").textContent=tr("Calculate","கணக்கிடு");
+document.getElementById("fields").innerHTML=t.fields.map(f=>`
+<label for="${f[0]}">${tr(f[1],f[2])}</label>
+<input id="${f[0]}" type="${f[3]}"
+${f[3]==="number"?'min="0" step="any"':''}
+value="${f[4]??""}" required>
+`).join("");
+document.getElementById("result").hidden=true;
+if(scroll)document.getElementById("panel").scrollIntoView({behavior:"smooth"});
+}
+
+const val=id=>document.getElementById(id).value;
+const num=id=>Number(val(id));
+const money=n=>n.toLocaleString("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2});
+
+document.getElementById("calcForm").addEventListener("submit",e=>{
+e.preventDefault();
+let output="";
+try{
+switch(active){
+case 0:{
+const [y,m,d]=val("dob").split("-").map(Number);
+const now=new Date();
+const birth=new Date(y,m-1,d);
+if(birth>now)throw Error();
+let age=now.getFullYear()-y;
+if(now.getMonth()<m-1||(now.getMonth()===m-1&&now.getDate()<d))age--;
+output=tr("Your age: ","உங்கள் வயது: ")+age+tr(" years"," ஆண்டுகள்");
+break;
+}
+case 1:{
+const minutes=t=>{
+const [h,m]=t.split(":").map(Number);
+return h*60+m;
+};
+let duration=minutes(val("end"))-minutes(val("start"));
+if(duration<0)duration+=1440;
+const b=num("break");
+if(!Number.isInteger(b)||b>duration)throw Error();
+duration-=b;
+output=Math.floor(duration/60)+tr(" hours "," மணி ")+(duration%60)+tr(" minutes"," நிமிடங்கள்");
+break;
+}
+case 2:{
+if(num("total")<=0)throw Error();
+output=(num("value")/num("total")*100).toFixed(2)+"%";
+break;
+}
+case 3:{
+const p=num("price"),d=num("discount");
+if(d>100)throw Error();
+output=tr("Final price: ","இறுதி விலை: ")+money(p*(1-d/100))+" | "+tr("You save: ","சேமிப்பு: ")+money(p*d/100);
+break;
+}
+case 4:{
+const p=num("loan"),r=num("rate")/1200,n=num("months");
+if(p<=0||n<=0||!Number.isInteger(n))throw Error();
+const emi=r===0?p/n:p*r/(-Math.expm1(-n*Math.log1p(r)));
+if(!Number.isFinite(emi))throw Error();
+output=tr("Monthly EMI: ","மாத EMI: ")+money(emi)+" | "+tr("Total repayment: ","மொத்த தொகை: ")+money(emi*n);
+break;
+}
+case 5:{
+const p=num("people");
+if(p<1||!Number.isInteger(p))throw Error();
+output=tr("Per person: ","ஒரு நபருக்கு: ")+money(num("bill")/p);
+break;
+}
+}
+}catch{
+output=tr("Please enter valid values.","சரியான மதிப்புகளை உள்ளிடவும்.");
+}
+const result=document.getElementById("result");
+result.textContent=output;
+result.hidden=false;
+});
+render();
+</script>
+</body>
+</html>
